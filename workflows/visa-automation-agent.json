@@ -1,0 +1,3118 @@
+{
+  "updatedAt": "2026-05-29T11:01:42.722Z",
+  "createdAt": "2026-05-28T13:01:26.982Z",
+  "id": "rPoJec9UNiP4ahFw",
+  "name": "My workflow",
+  "description": null,
+  "active": true,
+  "isArchived": false,
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "647b1708-6e9a-4e0c-bc80-d966a8037704",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -576,
+        336
+      ],
+      "id": "933d5e43-a96e-407b-99a9-65c9a4c347b9",
+      "name": "Webhook",
+      "webhookId": "647b1708-6e9a-4e0c-bc80-d966a8037704",
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Normalize Twilio WhatsApp payload (robust for n8n Webhook output)\n\nconst payload = $json.body ?? $json;\n\nconst from = payload.From || payload.from || '';\nconst user_phone = String(from.replace(/^whatsapp:\\+?/, ''));\n\nconst user_name = payload.ProfileName || payload.profileName || 'Unknown';\nconst text = payload.Body || payload.body || '';\n\nconst media_url = payload.MediaUrl0 || '';\n\nreturn {\n  user_phone,\n  user_name,\n  text,\n  media_url,\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -352,
+        336
+      ],
+      "id": "fb9ab1af-3058-478d-b546-759c5bbe96bb",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "https://docs.google.com/spreadsheets/d/1WBL4hdZp0ZLTzi7W_Jm1HVQqsQrqtMKPjAk6TaFovU4/edit?gid=0#gid=0",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Users",
+          "mode": "name"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "name ",
+              "lookupValue": "={{ $json.user_name }}"
+            },
+            {
+              "lookupColumn": "number",
+              "lookupValue": "={{ String($json.user_phone) }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -128,
+        336
+      ],
+      "id": "1a92f15f-3bb0-4e1e-84c0-0d923d2029f0",
+      "name": "Get row(s) in sheet",
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "m9lPevHtizDZN81k",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "c31ca2d4-5803-400e-a59f-2035b09713e9",
+              "leftValue": "={{ $json['name '] }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "exists",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "bdff73f5-7150-4e81-87b3-71481613f548",
+              "leftValue": "={{ $json.number }}",
+              "rightValue": "=",
+              "operator": {
+                "type": "number",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        96,
+        336
+      ],
+      "id": "651fb3a6-31b6-4c54-98b7-76a808bcc871",
+      "name": "If",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "https://docs.google.com/spreadsheets/d/1WBL4hdZp0ZLTzi7W_Jm1HVQqsQrqtMKPjAk6TaFovU4/edit?gid=0#gid=0",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Users",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "name ": "={{ $('Code in JavaScript').item.json.user_name }}",
+            "number": "={{ $('Code in JavaScript').item.json.user_phone }}",
+            "state": "AWAITING_DOCUMENTS",
+            "media_url": "={{ $('Code in JavaScript').item.json.media_url }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "name ",
+              "displayName": "name ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "number",
+              "displayName": "number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "state",
+              "displayName": "state",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "media_url",
+              "displayName": "media_url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        320,
+        432
+      ],
+      "id": "55dcde65-9f80-4260-b740-c83b46cf63a2",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "m9lPevHtizDZN81k",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "from": "+14155238886",
+        "to": "={{ $('Code in JavaScript').item.json.user_phone }}",
+        "toWhatsapp": true,
+        "message": "=Hi, {{ $('Code in JavaScript').item.json.user_name }} thanks for contacting London Travels and Tours. Please share your travel document.\nThanks! ",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.twilio",
+      "typeVersion": 1,
+      "position": [
+        320,
+        240
+      ],
+      "id": "318644ca-3570-40d4-bd92-701dd2076aac",
+      "name": "Send an SMS/MMS/WhatsApp message",
+      "credentials": {
+        "twilioApi": {
+          "id": "eYNCPdPoRox5NWjD",
+          "name": "Twilio account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "from": "+14155238886",
+        "to": "={{ $('Code in JavaScript').item.json.user_phone }}",
+        "toWhatsapp": true,
+        "message": "=Hi, {{ $('Code in JavaScript').item.json.user_name }} thanks for contacting London Travels and Tours. Please share your travel document to proceed with your case.\nThanks! ",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.twilio",
+      "typeVersion": 1,
+      "position": [
+        768,
+        -64
+      ],
+      "id": "dee40d66-636f-4acc-b5b1-89a09486d07e",
+      "name": "Send an SMS/MMS/WhatsApp message1",
+      "credentials": {
+        "twilioApi": {
+          "id": "eYNCPdPoRox5NWjD",
+          "name": "Twilio account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "https://docs.google.com/spreadsheets/d/1WBL4hdZp0ZLTzi7W_Jm1HVQqsQrqtMKPjAk6TaFovU4/edit?gid=0#gid=0",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Users",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "media_url": "={{ $('Code in JavaScript').item.json.media_url }}",
+            "state": "DOCUMENTS_PROCESSING",
+            "number": "={{ $('Code in JavaScript').item.json.user_phone }}"
+          },
+          "matchingColumns": [
+            "number"
+          ],
+          "schema": [
+            {
+              "id": "name ",
+              "displayName": "name ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "number",
+              "displayName": "number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "state",
+              "displayName": "state",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "media_url",
+              "displayName": "media_url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        768,
+        -256
+      ],
+      "id": "5d22d937-88ff-4eda-8120-49a625002994",
+      "name": "Add New User1",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "m9lPevHtizDZN81k",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "={{ $('Code in JavaScript').item.json.media_url }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "twilioApi",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        768,
+        -448
+      ],
+      "id": "0d5e1bd4-8166-4d2b-8b33-bfbc3717f491",
+      "name": "HTTP Request",
+      "credentials": {
+        "twilioApi": {
+          "id": "eYNCPdPoRox5NWjD",
+          "name": "Twilio account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api.cloud.llamaindex.ai/api/v1/parsing/upload",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "accept",
+              "value": "application/json"
+            },
+            {
+              "name": "Authorization",
+              "value": "Bearer YOUR_LLAMAINDEX_API_KEY"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "parameterType": "formBinaryData",
+              "name": "file",
+              "inputDataFieldName": "data"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        992,
+        -448
+      ],
+      "id": "8bf2801a-d259-4c72-93e4-1118b3483796",
+      "name": "HTTP Request1"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1216,
+        -448
+      ],
+      "id": "47b6bdca-c36f-4159-a826-c425dc021563",
+      "name": "Wait",
+      "webhookId": "da683403-a6b1-41b0-86e1-e0eca707c5be"
+    },
+    {
+      "parameters": {
+        "url": "=https://api.cloud.llamaindex.ai/api/v1/parsing/job/{{ $('HTTP Request1').item.json.id }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "accept",
+              "value": "application/json"
+            },
+            {
+              "name": "Authorization",
+              "value": "Bearer YOUR_LLAMAINDEX_API_KEY"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        1440,
+        -512
+      ],
+      "id": "3f87470b-8c55-44ca-8d78-fdd896e6aaaa",
+      "name": "HTTP Request2"
+    },
+    {
+      "parameters": {
+        "url": "=https://api.cloud.llamaindex.ai/api/v1/parsing/job/{{ $json.id }}/result/markdown",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "accept",
+              "value": "application/json"
+            },
+            {
+              "name": "Authorization",
+              "value": "Bearer YOUR_LLAMAINDEX_API_KEY"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        1888,
+        -448
+      ],
+      "id": "942bfb33-d9f3-43b8-af0f-460f12592692",
+      "name": "HTTP Request3"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "d3402313-6c46-4c9f-b8aa-db3efcc27ae9",
+              "leftValue": "={{ $json.status }}",
+              "rightValue": "SUCCESS",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1664,
+        -448
+      ],
+      "id": "108f88f0-cf36-4cbc-a624-8a12158250d6",
+      "name": "If1"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.markdown }}",
+        "messages": {
+          "messageValues": [
+            {
+              "message": "Extract Passport number from this markdown and return the value in JSON format"
+            }
+          ]
+        },
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        2112,
+        -448
+      ],
+      "id": "44786710-a594-4b93-8638-235c0cc0b8dd",
+      "name": "Basic LLM Chain"
+    },
+    {
+      "parameters": {
+        "model": "openai/gpt-oss-120b",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        2192,
+        -224
+      ],
+      "id": "0efba542-b7c5-4e4c-a61a-bc2ced71718c",
+      "name": "Groq Chat Model",
+      "credentials": {
+        "groqApi": {
+          "id": "cYLie4clOiXGGoQI",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "https://docs.google.com/spreadsheets/d/1WBL4hdZp0ZLTzi7W_Jm1HVQqsQrqtMKPjAk6TaFovU4/edit?gid=0#gid=0",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Cases",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Number": "={{ $('Code in JavaScript').item.json.user_phone }}",
+            "payment_status": "pending",
+            "passport_number": "={{ JSON.parse($json.text.replace(/```json\\n?|```/g, '').trim()).passport_number }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Number",
+              "displayName": "Number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "passport_number",
+              "displayName": "passport_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "payment_status",
+              "displayName": "payment_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        2464,
+        -544
+      ],
+      "id": "e3317111-961c-425f-b8b7-1f981040cb43",
+      "name": "Append row in sheet1",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "m9lPevHtizDZN81k",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "https://docs.google.com/spreadsheets/d/1WBL4hdZp0ZLTzi7W_Jm1HVQqsQrqtMKPjAk6TaFovU4/edit?gid=0#gid=0",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Users",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "media_url": "={{ $('Code in JavaScript').item.json.media_url }}",
+            "state": "PAYMENT_PENDING",
+            "number": "={{ $('Code in JavaScript').item.json.user_phone }}"
+          },
+          "matchingColumns": [
+            "number"
+          ],
+          "schema": [
+            {
+              "id": "name ",
+              "displayName": "name ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "number",
+              "displayName": "number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "state",
+              "displayName": "state",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "media_url",
+              "displayName": "media_url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        2464,
+        -352
+      ],
+      "id": "9e5718c4-935c-4331-af6e-3ce6c43f24ea",
+      "name": "State to payment pending",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "m9lPevHtizDZN81k",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "from": "+14155238886",
+        "to": "={{ $('Code in JavaScript').item.json.user_phone }}",
+        "toWhatsapp": true,
+        "message": "=Hi  {{ $('Code in JavaScript').item.json.user_name }}, thanks for sending your travel document. Your document is being processed. The processing time is 1-2 working days! \nThanks! ",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.twilio",
+      "typeVersion": 1,
+      "position": [
+        768,
+        128
+      ],
+      "id": "54516c17-4098-4c7b-992c-9e0d934047f9",
+      "name": "Send an SMS/MMS/WhatsApp message2",
+      "credentials": {
+        "twilioApi": {
+          "id": "eYNCPdPoRox5NWjD",
+          "name": "Twilio account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "c31ca2d4-5803-400e-a59f-2035b09713e9",
+              "leftValue": "={{ $('Code in JavaScript').item.json.media_url }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        544,
+        -256
+      ],
+      "id": "be040fb5-bf8d-466d-a5c7-5b8aefa64411",
+      "name": "Checking doc",
+      "alwaysOutputData": false
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.state }}",
+                    "rightValue": "AWAITING_DOCUMENTS",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "46565795-9ab8-4dab-8c08-62a853a8d9e8"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "awaiting_doc"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "edb5f916-f905-42c8-a3df-69b821dd41f9",
+                    "leftValue": "={{ $json.state }}",
+                    "rightValue": "DOCUMENTS_PROCESSING",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "doc_proc"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "cd7993fd-b030-4109-b83c-1d7eb5058cf1",
+                    "leftValue": "={{ $json.state }}",
+                    "rightValue": "PAYMENT_PENDING",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "pay_pen"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "6cdc8b5f-30d2-4b0e-92af-69bda7f7e733",
+                    "leftValue": "={{ $json.state }}",
+                    "rightValue": "VISA_STATUS_AVAILABLE",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "visa_avail"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        320,
+        -16
+      ],
+      "id": "5504c2b3-23d4-4e1f-853b-22b36b69f775",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "from": "+14155238886",
+        "to": "={{ $('Code in JavaScript').item.json.user_phone }}",
+        "toWhatsapp": true,
+        "message": "=Hi  {{ $('Code in JavaScript').item.json.user_name }}, thanks for contacting London Travels and Tours. Please wait, your documents are being processed, usually it takes 1-2 working days. Thanks for your patience.\n\nThanks! ",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.twilio",
+      "typeVersion": 1,
+      "position": [
+        544,
+        -64
+      ],
+      "id": "f26e31ed-ad98-492f-9ff5-6945af9d9c17",
+      "name": "Send an SMS/MMS/WhatsApp message3",
+      "credentials": {
+        "twilioApi": {
+          "id": "eYNCPdPoRox5NWjD",
+          "name": "Twilio account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "from": "+14155238886",
+        "to": "={{ $('Code in JavaScript').item.json.user_phone }}",
+        "toWhatsapp": true,
+        "message": "=Hi  {{ $('Code in JavaScript').item.json.user_name }}, thanks for contacting London Travels and Tours. Please make the payment to further your visa application, your payment is still pending.\n\nThanks! ",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.twilio",
+      "typeVersion": 1,
+      "position": [
+        544,
+        128
+      ],
+      "id": "5be53d47-865d-4e2d-9e76-4f558f956b07",
+      "name": "Send an SMS/MMS/WhatsApp message4",
+      "credentials": {
+        "twilioApi": {
+          "id": "eYNCPdPoRox5NWjD",
+          "name": "Twilio account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "from": "+14155238886",
+        "to": "={{ $('Code in JavaScript').item.json.user_phone }}",
+        "toWhatsapp": true,
+        "message": "=Hi  {{ $('Code in JavaScript').item.json.user_name }}, thanks for contacting London Travels and Tours. Your visa status is available, you can check here: \n\nhttps://www.e-visa-london.com\n\nThanks!\nLondon Travels & Tours",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.twilio",
+      "typeVersion": 1,
+      "position": [
+        544,
+        320
+      ],
+      "id": "b9396ecb-25c6-4eec-920a-f0b8b19c056c",
+      "name": "Send an SMS/MMS/WhatsApp message5",
+      "credentials": {
+        "twilioApi": {
+          "id": "eYNCPdPoRox5NWjD",
+          "name": "Twilio account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "documentId": {
+          "__rl": true,
+          "value": "https://docs.google.com/spreadsheets/d/1WBL4hdZp0ZLTzi7W_Jm1HVQqsQrqtMKPjAk6TaFovU4/edit?usp=sharing",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 897168806,
+          "mode": "list",
+          "cachedResultName": "Cases",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1WBL4hdZp0ZLTzi7W_Jm1HVQqsQrqtMKPjAk6TaFovU4/edit#gid=897168806"
+        },
+        "options": {
+          "columnsToWatch": [
+            "payment_status"
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.googleSheetsTrigger",
+      "typeVersion": 1,
+      "position": [
+        -576,
+        752
+      ],
+      "id": "f616aed8-929f-4639-b556-c84ad13a3784",
+      "name": "Google Sheets Trigger",
+      "credentials": {
+        "googleSheetsTriggerOAuth2Api": {
+          "id": "9bZ5qMODx1045Asn",
+          "name": "Google Sheets Trigger account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "from": "+14155238886",
+        "to": "={{ $json.Number }}",
+        "toWhatsapp": true,
+        "message": "=Thanks for the payment. Your payment has been accepted. Your visa status is now available. You can check your visa here:\n\nhttps://www.e-visa-london.com\n\nThanks,\nLondon Travel and Tours!\n\n\n\nThanks! ",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.twilio",
+      "typeVersion": 1,
+      "position": [
+        -96,
+        720
+      ],
+      "id": "a6b0eba3-8bd5-48af-a538-75da47acea68",
+      "name": "Send an SMS/MMS/WhatsApp message6",
+      "credentials": {
+        "twilioApi": {
+          "id": "eYNCPdPoRox5NWjD",
+          "name": "Twilio account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1WBL4hdZp0ZLTzi7W_Jm1HVQqsQrqtMKPjAk6TaFovU4",
+          "mode": "list",
+          "cachedResultName": "London_Travels_and_Tours",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1WBL4hdZp0ZLTzi7W_Jm1HVQqsQrqtMKPjAk6TaFovU4/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Users",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "number": "={{ $json.Number }}",
+            "state": "VISA_STATUS_AVAILABLE"
+          },
+          "matchingColumns": [
+            "number"
+          ],
+          "schema": [
+            {
+              "id": "name",
+              "displayName": "name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "number",
+              "displayName": "number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "state",
+              "displayName": "state",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "media_url",
+              "displayName": "media_url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        320,
+        752
+      ],
+      "id": "2b71eb40-ba9d-441a-8857-23cf24f826d5",
+      "name": "StatusToVisaAvailable",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "m9lPevHtizDZN81k",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "2f27d438-ed77-413e-86a4-9d2118378584",
+              "leftValue": "={{ $json.payment_status }}",
+              "rightValue": "Done",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "052e3290-b207-460e-99a4-dbee4cda2c9e",
+              "leftValue": "={{ $json.notification_sent }}",
+              "rightValue": "TRUE",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -352,
+        752
+      ],
+      "id": "def1f9aa-ab0d-4cdc-af77-1dbebcd5187a",
+      "name": "If2"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1WBL4hdZp0ZLTzi7W_Jm1HVQqsQrqtMKPjAk6TaFovU4",
+          "mode": "list",
+          "cachedResultName": "London_Travels_and_Tours",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1WBL4hdZp0ZLTzi7W_Jm1HVQqsQrqtMKPjAk6TaFovU4/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 897168806,
+          "mode": "list",
+          "cachedResultName": "Cases",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1WBL4hdZp0ZLTzi7W_Jm1HVQqsQrqtMKPjAk6TaFovU4/edit#gid=897168806"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Number": "={{ $('If2').item.json.Number }}",
+            "notification_sent": "TRUE"
+          },
+          "matchingColumns": [
+            "Number"
+          ],
+          "schema": [
+            {
+              "id": "Number",
+              "displayName": "Number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "passport_number",
+              "displayName": "passport_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "payment_status",
+              "displayName": "payment_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "notification_sent",
+              "displayName": "notification_sent",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        96,
+        720
+      ],
+      "id": "2589bd70-521b-4212-99df-1a67cff33f68",
+      "name": "Notificationupdate",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "m9lPevHtizDZN81k",
+          "name": "Google Sheets account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Send an SMS/MMS/WhatsApp message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet": {
+      "main": [
+        []
+      ]
+    },
+    "Add New User1": {
+      "main": [
+        []
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request1": {
+      "main": [
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request3": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request2": {
+      "main": [
+        [
+          {
+            "node": "If1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If1": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request3",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet1",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "State to payment pending",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Checking doc": {
+      "main": [
+        [
+          {
+            "node": "Send an SMS/MMS/WhatsApp message2",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Add New User1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send an SMS/MMS/WhatsApp message1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Checking doc",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send an SMS/MMS/WhatsApp message3",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send an SMS/MMS/WhatsApp message4",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send an SMS/MMS/WhatsApp message5",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Sheets Trigger": {
+      "main": [
+        [
+          {
+            "node": "If2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If2": {
+      "main": [
+        [
+          {
+            "node": "Send an SMS/MMS/WhatsApp message6",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Send an SMS/MMS/WhatsApp message6": {
+      "main": [
+        [
+          {
+            "node": "Notificationupdate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Notificationupdate": {
+      "main": [
+        [
+          {
+            "node": "StatusToVisaAvailable",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "staticData": {
+    "node:Google Sheets Trigger": {
+      "documentId": "1WBL4hdZp0ZLTzi7W_Jm1HVQqsQrqtMKPjAk6TaFovU4",
+      "sheetId": 897168806,
+      "lastRevision": 102,
+      "lastRevisionLink": "https://docs.google.com/spreadsheets/export?id=1WBL4hdZp0ZLTzi7W_Jm1HVQqsQrqtMKPjAk6TaFovU4&revision=102&exportFormat=xlsx"
+    }
+  },
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "pinData": {},
+  "versionId": "0b3bd272-5290-4a98-8a03-9cce157f7581",
+  "activeVersionId": "0b3bd272-5290-4a98-8a03-9cce157f7581",
+  "versionCounter": 284,
+  "triggerCount": 2,
+  "shared": [
+    {
+      "updatedAt": "2026-05-28T13:01:26.994Z",
+      "createdAt": "2026-05-28T13:01:26.994Z",
+      "role": "workflow:owner",
+      "workflowId": "rPoJec9UNiP4ahFw",
+      "projectId": "9bIyfqkhRFX48CIp",
+      "project": {
+        "updatedAt": "2026-05-28T12:41:09.565Z",
+        "createdAt": "2026-05-28T12:40:03.260Z",
+        "id": "9bIyfqkhRFX48CIp",
+        "name": "Swapnil Fegade <swapnil1fegade@gmail.com>",
+        "type": "personal",
+        "icon": null,
+        "description": null,
+        "creatorId": "93e94c3f-a916-4660-841f-d11e87a5e47c"
+      }
+    }
+  ],
+  "tags": [],
+  "parentFolder": null,
+  "activeVersion": {
+    "updatedAt": "2026-05-29T11:05:34.000Z",
+    "createdAt": "2026-05-29T10:58:35.820Z",
+    "versionId": "0b3bd272-5290-4a98-8a03-9cce157f7581",
+    "workflowId": "rPoJec9UNiP4ahFw",
+    "nodes": [
+      {
+        "parameters": {
+          "httpMethod": "POST",
+          "path": "647b1708-6e9a-4e0c-bc80-d966a8037704",
+          "options": {}
+        },
+        "type": "n8n-nodes-base.webhook",
+        "typeVersion": 2.1,
+        "position": [
+          -576,
+          336
+        ],
+        "id": "933d5e43-a96e-407b-99a9-65c9a4c347b9",
+        "name": "Webhook",
+        "webhookId": "647b1708-6e9a-4e0c-bc80-d966a8037704",
+        "alwaysOutputData": true,
+        "onError": "continueRegularOutput"
+      },
+      {
+        "parameters": {
+          "jsCode": "// Normalize Twilio WhatsApp payload (robust for n8n Webhook output)\n\nconst payload = $json.body ?? $json;\n\nconst from = payload.From || payload.from || '';\nconst user_phone = String(from.replace(/^whatsapp:\\+?/, ''));\n\nconst user_name = payload.ProfileName || payload.profileName || 'Unknown';\nconst text = payload.Body || payload.body || '';\n\nconst media_url = payload.MediaUrl0 || '';\n\nreturn {\n  user_phone,\n  user_name,\n  text,\n  media_url,\n};"
+        },
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          -352,
+          336
+        ],
+        "id": "fb9ab1af-3058-478d-b546-759c5bbe96bb",
+        "name": "Code in JavaScript"
+      },
+      {
+        "parameters": {
+          "documentId": {
+            "__rl": true,
+            "value": "https://docs.google.com/spreadsheets/d/1WBL4hdZp0ZLTzi7W_Jm1HVQqsQrqtMKPjAk6TaFovU4/edit?gid=0#gid=0",
+            "mode": "url"
+          },
+          "sheetName": {
+            "__rl": true,
+            "value": "Users",
+            "mode": "name"
+          },
+          "filtersUI": {
+            "values": [
+              {
+                "lookupColumn": "name ",
+                "lookupValue": "={{ $json.user_name }}"
+              },
+              {
+                "lookupColumn": "number",
+                "lookupValue": "={{ String($json.user_phone) }}"
+              }
+            ]
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.googleSheets",
+        "typeVersion": 4.7,
+        "position": [
+          -128,
+          336
+        ],
+        "id": "1a92f15f-3bb0-4e1e-84c0-0d923d2029f0",
+        "name": "Get row(s) in sheet",
+        "alwaysOutputData": true,
+        "credentials": {
+          "googleSheetsOAuth2Api": {
+            "id": "m9lPevHtizDZN81k",
+            "name": "Google Sheets account"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "conditions": {
+            "options": {
+              "caseSensitive": true,
+              "leftValue": "",
+              "typeValidation": "strict",
+              "version": 3
+            },
+            "conditions": [
+              {
+                "id": "c31ca2d4-5803-400e-a59f-2035b09713e9",
+                "leftValue": "={{ $json['name '] }}",
+                "rightValue": "",
+                "operator": {
+                  "type": "string",
+                  "operation": "exists",
+                  "singleValue": true
+                }
+              },
+              {
+                "id": "bdff73f5-7150-4e81-87b3-71481613f548",
+                "leftValue": "={{ $json.number }}",
+                "rightValue": "=",
+                "operator": {
+                  "type": "number",
+                  "operation": "exists",
+                  "singleValue": true
+                }
+              }
+            ],
+            "combinator": "and"
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.if",
+        "typeVersion": 2.3,
+        "position": [
+          96,
+          336
+        ],
+        "id": "651fb3a6-31b6-4c54-98b7-76a808bcc871",
+        "name": "If",
+        "alwaysOutputData": true
+      },
+      {
+        "parameters": {
+          "operation": "append",
+          "documentId": {
+            "__rl": true,
+            "value": "https://docs.google.com/spreadsheets/d/1WBL4hdZp0ZLTzi7W_Jm1HVQqsQrqtMKPjAk6TaFovU4/edit?gid=0#gid=0",
+            "mode": "url"
+          },
+          "sheetName": {
+            "__rl": true,
+            "value": "Users",
+            "mode": "name"
+          },
+          "columns": {
+            "mappingMode": "defineBelow",
+            "value": {
+              "name ": "={{ $('Code in JavaScript').item.json.user_name }}",
+              "number": "={{ $('Code in JavaScript').item.json.user_phone }}",
+              "state": "AWAITING_DOCUMENTS",
+              "media_url": "={{ $('Code in JavaScript').item.json.media_url }}"
+            },
+            "matchingColumns": [],
+            "schema": [
+              {
+                "id": "name ",
+                "displayName": "name ",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true,
+                "removed": false
+              },
+              {
+                "id": "number",
+                "displayName": "number",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true,
+                "removed": false
+              },
+              {
+                "id": "state",
+                "displayName": "state",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true,
+                "removed": false
+              },
+              {
+                "id": "media_url",
+                "displayName": "media_url",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true,
+                "removed": false
+              }
+            ],
+            "attemptToConvertTypes": false,
+            "convertFieldsToString": false
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.googleSheets",
+        "typeVersion": 4.7,
+        "position": [
+          320,
+          432
+        ],
+        "id": "55dcde65-9f80-4260-b740-c83b46cf63a2",
+        "name": "Append row in sheet",
+        "credentials": {
+          "googleSheetsOAuth2Api": {
+            "id": "m9lPevHtizDZN81k",
+            "name": "Google Sheets account"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "from": "+14155238886",
+          "to": "={{ $('Code in JavaScript').item.json.user_phone }}",
+          "toWhatsapp": true,
+          "message": "=Hi, {{ $('Code in JavaScript').item.json.user_name }} thanks for contacting London Travels and Tours. Please share your travel document.\nThanks! ",
+          "options": {}
+        },
+        "type": "n8n-nodes-base.twilio",
+        "typeVersion": 1,
+        "position": [
+          320,
+          240
+        ],
+        "id": "318644ca-3570-40d4-bd92-701dd2076aac",
+        "name": "Send an SMS/MMS/WhatsApp message",
+        "credentials": {
+          "twilioApi": {
+            "id": "eYNCPdPoRox5NWjD",
+            "name": "Twilio account"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "from": "+14155238886",
+          "to": "={{ $('Code in JavaScript').item.json.user_phone }}",
+          "toWhatsapp": true,
+          "message": "=Hi, {{ $('Code in JavaScript').item.json.user_name }} thanks for contacting London Travels and Tours. Please share your travel document to proceed with your case.\nThanks! ",
+          "options": {}
+        },
+        "type": "n8n-nodes-base.twilio",
+        "typeVersion": 1,
+        "position": [
+          768,
+          -64
+        ],
+        "id": "dee40d66-636f-4acc-b5b1-89a09486d07e",
+        "name": "Send an SMS/MMS/WhatsApp message1",
+        "credentials": {
+          "twilioApi": {
+            "id": "eYNCPdPoRox5NWjD",
+            "name": "Twilio account"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "operation": "update",
+          "documentId": {
+            "__rl": true,
+            "value": "https://docs.google.com/spreadsheets/d/1WBL4hdZp0ZLTzi7W_Jm1HVQqsQrqtMKPjAk6TaFovU4/edit?gid=0#gid=0",
+            "mode": "url"
+          },
+          "sheetName": {
+            "__rl": true,
+            "value": "Users",
+            "mode": "name"
+          },
+          "columns": {
+            "mappingMode": "defineBelow",
+            "value": {
+              "media_url": "={{ $('Code in JavaScript').item.json.media_url }}",
+              "state": "DOCUMENTS_PROCESSING",
+              "number": "={{ $('Code in JavaScript').item.json.user_phone }}"
+            },
+            "matchingColumns": [
+              "number"
+            ],
+            "schema": [
+              {
+                "id": "name ",
+                "displayName": "name ",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true,
+                "removed": true
+              },
+              {
+                "id": "number",
+                "displayName": "number",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true,
+                "removed": false
+              },
+              {
+                "id": "state",
+                "displayName": "state",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "media_url",
+                "displayName": "media_url",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "row_number",
+                "displayName": "row_number",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "number",
+                "canBeUsedToMatch": true,
+                "readOnly": true,
+                "removed": true
+              }
+            ],
+            "attemptToConvertTypes": false,
+            "convertFieldsToString": false
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.googleSheets",
+        "typeVersion": 4.7,
+        "position": [
+          768,
+          -256
+        ],
+        "id": "5d22d937-88ff-4eda-8120-49a625002994",
+        "name": "Add New User1",
+        "credentials": {
+          "googleSheetsOAuth2Api": {
+            "id": "m9lPevHtizDZN81k",
+            "name": "Google Sheets account"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "url": "={{ $('Code in JavaScript').item.json.media_url }}",
+          "authentication": "predefinedCredentialType",
+          "nodeCredentialType": "twilioApi",
+          "options": {}
+        },
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.4,
+        "position": [
+          768,
+          -448
+        ],
+        "id": "0d5e1bd4-8166-4d2b-8b33-bfbc3717f491",
+        "name": "HTTP Request",
+        "credentials": {
+          "twilioApi": {
+            "id": "eYNCPdPoRox5NWjD",
+            "name": "Twilio account"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "method": "POST",
+          "url": "=https://api.cloud.llamaindex.ai/api/v1/parsing/upload",
+          "sendHeaders": true,
+          "headerParameters": {
+            "parameters": [
+              {
+                "name": "accept",
+                "value": "application/json"
+              },
+              {
+                "name": "Authorization",
+                "value": "Bearer YOUR_LLAMAINDEX_API_KEY"
+              }
+            ]
+          },
+          "sendBody": true,
+          "contentType": "multipart-form-data",
+          "bodyParameters": {
+            "parameters": [
+              {
+                "parameterType": "formBinaryData",
+                "name": "file",
+                "inputDataFieldName": "data"
+              }
+            ]
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.4,
+        "position": [
+          992,
+          -448
+        ],
+        "id": "8bf2801a-d259-4c72-93e4-1118b3483796",
+        "name": "HTTP Request1"
+      },
+      {
+        "parameters": {},
+        "type": "n8n-nodes-base.wait",
+        "typeVersion": 1.1,
+        "position": [
+          1216,
+          -448
+        ],
+        "id": "47b6bdca-c36f-4159-a826-c425dc021563",
+        "name": "Wait",
+        "webhookId": "da683403-a6b1-41b0-86e1-e0eca707c5be"
+      },
+      {
+        "parameters": {
+          "url": "=https://api.cloud.llamaindex.ai/api/v1/parsing/job/{{ $('HTTP Request1').item.json.id }}",
+          "sendHeaders": true,
+          "headerParameters": {
+            "parameters": [
+              {
+                "name": "accept",
+                "value": "application/json"
+              },
+              {
+                "name": "Authorization",
+                "value": "Bearer YOUR_LLAMAINDEX_API_KEY"
+              }
+            ]
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.4,
+        "position": [
+          1440,
+          -512
+        ],
+        "id": "3f87470b-8c55-44ca-8d78-fdd896e6aaaa",
+        "name": "HTTP Request2"
+      },
+      {
+        "parameters": {
+          "url": "=https://api.cloud.llamaindex.ai/api/v1/parsing/job/{{ $json.id }}/result/markdown",
+          "sendHeaders": true,
+          "headerParameters": {
+            "parameters": [
+              {
+                "name": "accept",
+                "value": "application/json"
+              },
+              {
+                "name": "Authorization",
+                "value": "Bearer YOUR_LLAMAINDEX_API_KEY"
+              }
+            ]
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.4,
+        "position": [
+          1888,
+          -448
+        ],
+        "id": "942bfb33-d9f3-43b8-af0f-460f12592692",
+        "name": "HTTP Request3"
+      },
+      {
+        "parameters": {
+          "conditions": {
+            "options": {
+              "caseSensitive": true,
+              "leftValue": "",
+              "typeValidation": "strict",
+              "version": 3
+            },
+            "conditions": [
+              {
+                "id": "d3402313-6c46-4c9f-b8aa-db3efcc27ae9",
+                "leftValue": "={{ $json.status }}",
+                "rightValue": "SUCCESS",
+                "operator": {
+                  "type": "string",
+                  "operation": "equals"
+                }
+              }
+            ],
+            "combinator": "and"
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.if",
+        "typeVersion": 2.3,
+        "position": [
+          1664,
+          -448
+        ],
+        "id": "108f88f0-cf36-4cbc-a624-8a12158250d6",
+        "name": "If1"
+      },
+      {
+        "parameters": {
+          "promptType": "define",
+          "text": "={{ $json.markdown }}",
+          "messages": {
+            "messageValues": [
+              {
+                "message": "Extract Passport number from this markdown and return the value in JSON format"
+              }
+            ]
+          },
+          "batching": {}
+        },
+        "type": "@n8n/n8n-nodes-langchain.chainLlm",
+        "typeVersion": 1.9,
+        "position": [
+          2112,
+          -448
+        ],
+        "id": "44786710-a594-4b93-8638-235c0cc0b8dd",
+        "name": "Basic LLM Chain"
+      },
+      {
+        "parameters": {
+          "model": "openai/gpt-oss-120b",
+          "options": {}
+        },
+        "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+        "typeVersion": 1,
+        "position": [
+          2192,
+          -224
+        ],
+        "id": "0efba542-b7c5-4e4c-a61a-bc2ced71718c",
+        "name": "Groq Chat Model",
+        "credentials": {
+          "groqApi": {
+            "id": "cYLie4clOiXGGoQI",
+            "name": "Groq account"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "operation": "append",
+          "documentId": {
+            "__rl": true,
+            "value": "https://docs.google.com/spreadsheets/d/1WBL4hdZp0ZLTzi7W_Jm1HVQqsQrqtMKPjAk6TaFovU4/edit?gid=0#gid=0",
+            "mode": "url"
+          },
+          "sheetName": {
+            "__rl": true,
+            "value": "Cases",
+            "mode": "name"
+          },
+          "columns": {
+            "mappingMode": "defineBelow",
+            "value": {
+              "Number": "={{ $('Code in JavaScript').item.json.user_phone }}",
+              "payment_status": "pending",
+              "passport_number": "={{ JSON.parse($json.text.replace(/```json\\n?|```/g, '').trim()).passport_number }}"
+            },
+            "matchingColumns": [],
+            "schema": [
+              {
+                "id": "Number",
+                "displayName": "Number",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true,
+                "removed": false
+              },
+              {
+                "id": "passport_number",
+                "displayName": "passport_number",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true,
+                "removed": false
+              },
+              {
+                "id": "payment_status",
+                "displayName": "payment_status",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true,
+                "removed": false
+              }
+            ],
+            "attemptToConvertTypes": false,
+            "convertFieldsToString": false
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.googleSheets",
+        "typeVersion": 4.7,
+        "position": [
+          2464,
+          -544
+        ],
+        "id": "e3317111-961c-425f-b8b7-1f981040cb43",
+        "name": "Append row in sheet1",
+        "credentials": {
+          "googleSheetsOAuth2Api": {
+            "id": "m9lPevHtizDZN81k",
+            "name": "Google Sheets account"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "operation": "update",
+          "documentId": {
+            "__rl": true,
+            "value": "https://docs.google.com/spreadsheets/d/1WBL4hdZp0ZLTzi7W_Jm1HVQqsQrqtMKPjAk6TaFovU4/edit?gid=0#gid=0",
+            "mode": "url"
+          },
+          "sheetName": {
+            "__rl": true,
+            "value": "Users",
+            "mode": "name"
+          },
+          "columns": {
+            "mappingMode": "defineBelow",
+            "value": {
+              "media_url": "={{ $('Code in JavaScript').item.json.media_url }}",
+              "state": "PAYMENT_PENDING",
+              "number": "={{ $('Code in JavaScript').item.json.user_phone }}"
+            },
+            "matchingColumns": [
+              "number"
+            ],
+            "schema": [
+              {
+                "id": "name ",
+                "displayName": "name ",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true,
+                "removed": true
+              },
+              {
+                "id": "number",
+                "displayName": "number",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true,
+                "removed": false
+              },
+              {
+                "id": "state",
+                "displayName": "state",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "media_url",
+                "displayName": "media_url",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "row_number",
+                "displayName": "row_number",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "number",
+                "canBeUsedToMatch": true,
+                "readOnly": true,
+                "removed": true
+              }
+            ],
+            "attemptToConvertTypes": false,
+            "convertFieldsToString": false
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.googleSheets",
+        "typeVersion": 4.7,
+        "position": [
+          2464,
+          -352
+        ],
+        "id": "9e5718c4-935c-4331-af6e-3ce6c43f24ea",
+        "name": "State to payment pending",
+        "credentials": {
+          "googleSheetsOAuth2Api": {
+            "id": "m9lPevHtizDZN81k",
+            "name": "Google Sheets account"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "from": "+14155238886",
+          "to": "={{ $('Code in JavaScript').item.json.user_phone }}",
+          "toWhatsapp": true,
+          "message": "=Hi  {{ $('Code in JavaScript').item.json.user_name }}, thanks for sending your travel document. Your document is being processed. The processing time is 1-2 working days! \nThanks! ",
+          "options": {}
+        },
+        "type": "n8n-nodes-base.twilio",
+        "typeVersion": 1,
+        "position": [
+          768,
+          128
+        ],
+        "id": "54516c17-4098-4c7b-992c-9e0d934047f9",
+        "name": "Send an SMS/MMS/WhatsApp message2",
+        "credentials": {
+          "twilioApi": {
+            "id": "eYNCPdPoRox5NWjD",
+            "name": "Twilio account"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "conditions": {
+            "options": {
+              "caseSensitive": true,
+              "leftValue": "",
+              "typeValidation": "strict",
+              "version": 3
+            },
+            "conditions": [
+              {
+                "id": "c31ca2d4-5803-400e-a59f-2035b09713e9",
+                "leftValue": "={{ $('Code in JavaScript').item.json.media_url }}",
+                "rightValue": "",
+                "operator": {
+                  "type": "string",
+                  "operation": "notEmpty",
+                  "singleValue": true
+                }
+              }
+            ],
+            "combinator": "and"
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.if",
+        "typeVersion": 2.3,
+        "position": [
+          544,
+          -256
+        ],
+        "id": "be040fb5-bf8d-466d-a5c7-5b8aefa64411",
+        "name": "Checking doc",
+        "alwaysOutputData": false
+      },
+      {
+        "parameters": {
+          "rules": {
+            "values": [
+              {
+                "conditions": {
+                  "options": {
+                    "caseSensitive": true,
+                    "leftValue": "",
+                    "typeValidation": "strict",
+                    "version": 3
+                  },
+                  "conditions": [
+                    {
+                      "leftValue": "={{ $json.state }}",
+                      "rightValue": "AWAITING_DOCUMENTS",
+                      "operator": {
+                        "type": "string",
+                        "operation": "equals"
+                      },
+                      "id": "46565795-9ab8-4dab-8c08-62a853a8d9e8"
+                    }
+                  ],
+                  "combinator": "and"
+                },
+                "renameOutput": true,
+                "outputKey": "awaiting_doc"
+              },
+              {
+                "conditions": {
+                  "options": {
+                    "caseSensitive": true,
+                    "leftValue": "",
+                    "typeValidation": "strict",
+                    "version": 3
+                  },
+                  "conditions": [
+                    {
+                      "id": "edb5f916-f905-42c8-a3df-69b821dd41f9",
+                      "leftValue": "={{ $json.state }}",
+                      "rightValue": "DOCUMENTS_PROCESSING",
+                      "operator": {
+                        "type": "string",
+                        "operation": "equals"
+                      }
+                    }
+                  ],
+                  "combinator": "and"
+                },
+                "renameOutput": true,
+                "outputKey": "doc_proc"
+              },
+              {
+                "conditions": {
+                  "options": {
+                    "caseSensitive": true,
+                    "leftValue": "",
+                    "typeValidation": "strict",
+                    "version": 3
+                  },
+                  "conditions": [
+                    {
+                      "id": "cd7993fd-b030-4109-b83c-1d7eb5058cf1",
+                      "leftValue": "={{ $json.state }}",
+                      "rightValue": "PAYMENT_PENDING",
+                      "operator": {
+                        "type": "string",
+                        "operation": "equals"
+                      }
+                    }
+                  ],
+                  "combinator": "and"
+                },
+                "renameOutput": true,
+                "outputKey": "pay_pen"
+              },
+              {
+                "conditions": {
+                  "options": {
+                    "caseSensitive": true,
+                    "leftValue": "",
+                    "typeValidation": "strict",
+                    "version": 3
+                  },
+                  "conditions": [
+                    {
+                      "id": "6cdc8b5f-30d2-4b0e-92af-69bda7f7e733",
+                      "leftValue": "={{ $json.state }}",
+                      "rightValue": "VISA_STATUS_AVAILABLE",
+                      "operator": {
+                        "type": "string",
+                        "operation": "equals"
+                      }
+                    }
+                  ],
+                  "combinator": "and"
+                },
+                "renameOutput": true,
+                "outputKey": "visa_avail"
+              }
+            ]
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.switch",
+        "typeVersion": 3.4,
+        "position": [
+          320,
+          -16
+        ],
+        "id": "5504c2b3-23d4-4e1f-853b-22b36b69f775",
+        "name": "Switch"
+      },
+      {
+        "parameters": {
+          "from": "+14155238886",
+          "to": "={{ $('Code in JavaScript').item.json.user_phone }}",
+          "toWhatsapp": true,
+          "message": "=Hi  {{ $('Code in JavaScript').item.json.user_name }}, thanks for contacting London Travels and Tours. Please wait, your documents are being processed, usually it takes 1-2 working days. Thanks for your patience.\n\nThanks! ",
+          "options": {}
+        },
+        "type": "n8n-nodes-base.twilio",
+        "typeVersion": 1,
+        "position": [
+          544,
+          -64
+        ],
+        "id": "f26e31ed-ad98-492f-9ff5-6945af9d9c17",
+        "name": "Send an SMS/MMS/WhatsApp message3",
+        "credentials": {
+          "twilioApi": {
+            "id": "eYNCPdPoRox5NWjD",
+            "name": "Twilio account"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "from": "+14155238886",
+          "to": "={{ $('Code in JavaScript').item.json.user_phone }}",
+          "toWhatsapp": true,
+          "message": "=Hi  {{ $('Code in JavaScript').item.json.user_name }}, thanks for contacting London Travels and Tours. Please make the payment to further your visa application, your payment is still pending.\n\nThanks! ",
+          "options": {}
+        },
+        "type": "n8n-nodes-base.twilio",
+        "typeVersion": 1,
+        "position": [
+          544,
+          128
+        ],
+        "id": "5be53d47-865d-4e2d-9e76-4f558f956b07",
+        "name": "Send an SMS/MMS/WhatsApp message4",
+        "credentials": {
+          "twilioApi": {
+            "id": "eYNCPdPoRox5NWjD",
+            "name": "Twilio account"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "from": "+14155238886",
+          "to": "={{ $('Code in JavaScript').item.json.user_phone }}",
+          "toWhatsapp": true,
+          "message": "=Hi  {{ $('Code in JavaScript').item.json.user_name }}, thanks for contacting London Travels and Tours. Your visa status is available, you can check here: \n\nhttps://www.e-visa-london.com\n\nThanks!\nLondon Travels & Tours",
+          "options": {}
+        },
+        "type": "n8n-nodes-base.twilio",
+        "typeVersion": 1,
+        "position": [
+          544,
+          320
+        ],
+        "id": "b9396ecb-25c6-4eec-920a-f0b8b19c056c",
+        "name": "Send an SMS/MMS/WhatsApp message5",
+        "credentials": {
+          "twilioApi": {
+            "id": "eYNCPdPoRox5NWjD",
+            "name": "Twilio account"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "pollTimes": {
+            "item": [
+              {
+                "mode": "everyMinute"
+              }
+            ]
+          },
+          "documentId": {
+            "__rl": true,
+            "value": "https://docs.google.com/spreadsheets/d/1WBL4hdZp0ZLTzi7W_Jm1HVQqsQrqtMKPjAk6TaFovU4/edit?usp=sharing",
+            "mode": "url"
+          },
+          "sheetName": {
+            "__rl": true,
+            "value": 897168806,
+            "mode": "list",
+            "cachedResultName": "Cases",
+            "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1WBL4hdZp0ZLTzi7W_Jm1HVQqsQrqtMKPjAk6TaFovU4/edit#gid=897168806"
+          },
+          "options": {
+            "columnsToWatch": [
+              "payment_status"
+            ]
+          }
+        },
+        "type": "n8n-nodes-base.googleSheetsTrigger",
+        "typeVersion": 1,
+        "position": [
+          -576,
+          752
+        ],
+        "id": "f616aed8-929f-4639-b556-c84ad13a3784",
+        "name": "Google Sheets Trigger",
+        "credentials": {
+          "googleSheetsTriggerOAuth2Api": {
+            "id": "9bZ5qMODx1045Asn",
+            "name": "Google Sheets Trigger account"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "from": "+14155238886",
+          "to": "={{ $json.Number }}",
+          "toWhatsapp": true,
+          "message": "=Thanks for the payment. Your payment has been accepted. Your visa status is now available. You can check your visa here:\n\nhttps://www.e-visa-london.com\n\nThanks,\nLondon Travel and Tours!\n\n\n\nThanks! ",
+          "options": {}
+        },
+        "type": "n8n-nodes-base.twilio",
+        "typeVersion": 1,
+        "position": [
+          -96,
+          720
+        ],
+        "id": "a6b0eba3-8bd5-48af-a538-75da47acea68",
+        "name": "Send an SMS/MMS/WhatsApp message6",
+        "credentials": {
+          "twilioApi": {
+            "id": "eYNCPdPoRox5NWjD",
+            "name": "Twilio account"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "operation": "update",
+          "documentId": {
+            "__rl": true,
+            "value": "1WBL4hdZp0ZLTzi7W_Jm1HVQqsQrqtMKPjAk6TaFovU4",
+            "mode": "list",
+            "cachedResultName": "London_Travels_and_Tours",
+            "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1WBL4hdZp0ZLTzi7W_Jm1HVQqsQrqtMKPjAk6TaFovU4/edit?usp=drivesdk"
+          },
+          "sheetName": {
+            "__rl": true,
+            "value": "Users",
+            "mode": "name"
+          },
+          "columns": {
+            "mappingMode": "defineBelow",
+            "value": {
+              "number": "={{ $json.Number }}",
+              "state": "VISA_STATUS_AVAILABLE"
+            },
+            "matchingColumns": [
+              "number"
+            ],
+            "schema": [
+              {
+                "id": "name",
+                "displayName": "name",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true,
+                "removed": true
+              },
+              {
+                "id": "number",
+                "displayName": "number",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true,
+                "removed": false
+              },
+              {
+                "id": "state",
+                "displayName": "state",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "media_url",
+                "displayName": "media_url",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true,
+                "removed": true
+              }
+            ],
+            "attemptToConvertTypes": false,
+            "convertFieldsToString": false
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.googleSheets",
+        "typeVersion": 4.7,
+        "position": [
+          320,
+          752
+        ],
+        "id": "2b71eb40-ba9d-441a-8857-23cf24f826d5",
+        "name": "StatusToVisaAvailable",
+        "credentials": {
+          "googleSheetsOAuth2Api": {
+            "id": "m9lPevHtizDZN81k",
+            "name": "Google Sheets account"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "conditions": {
+            "options": {
+              "caseSensitive": true,
+              "leftValue": "",
+              "typeValidation": "strict",
+              "version": 3
+            },
+            "conditions": [
+              {
+                "id": "2f27d438-ed77-413e-86a4-9d2118378584",
+                "leftValue": "={{ $json.payment_status }}",
+                "rightValue": "Done",
+                "operator": {
+                  "type": "string",
+                  "operation": "equals"
+                }
+              },
+              {
+                "id": "052e3290-b207-460e-99a4-dbee4cda2c9e",
+                "leftValue": "={{ $json.notification_sent }}",
+                "rightValue": "TRUE",
+                "operator": {
+                  "type": "string",
+                  "operation": "notEquals"
+                }
+              }
+            ],
+            "combinator": "and"
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.if",
+        "typeVersion": 2.3,
+        "position": [
+          -352,
+          752
+        ],
+        "id": "def1f9aa-ab0d-4cdc-af77-1dbebcd5187a",
+        "name": "If2"
+      },
+      {
+        "parameters": {
+          "operation": "update",
+          "documentId": {
+            "__rl": true,
+            "value": "1WBL4hdZp0ZLTzi7W_Jm1HVQqsQrqtMKPjAk6TaFovU4",
+            "mode": "list",
+            "cachedResultName": "London_Travels_and_Tours",
+            "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1WBL4hdZp0ZLTzi7W_Jm1HVQqsQrqtMKPjAk6TaFovU4/edit?usp=drivesdk"
+          },
+          "sheetName": {
+            "__rl": true,
+            "value": 897168806,
+            "mode": "list",
+            "cachedResultName": "Cases",
+            "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1WBL4hdZp0ZLTzi7W_Jm1HVQqsQrqtMKPjAk6TaFovU4/edit#gid=897168806"
+          },
+          "columns": {
+            "mappingMode": "defineBelow",
+            "value": {
+              "Number": "={{ $('If2').item.json.Number }}",
+              "notification_sent": "TRUE"
+            },
+            "matchingColumns": [
+              "Number"
+            ],
+            "schema": [
+              {
+                "id": "Number",
+                "displayName": "Number",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true,
+                "removed": false
+              },
+              {
+                "id": "passport_number",
+                "displayName": "passport_number",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true,
+                "removed": true
+              },
+              {
+                "id": "payment_status",
+                "displayName": "payment_status",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true,
+                "removed": true
+              },
+              {
+                "id": "notification_sent",
+                "displayName": "notification_sent",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "row_number",
+                "displayName": "row_number",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "number",
+                "canBeUsedToMatch": true,
+                "readOnly": true,
+                "removed": true
+              }
+            ],
+            "attemptToConvertTypes": false,
+            "convertFieldsToString": false
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.googleSheets",
+        "typeVersion": 4.7,
+        "position": [
+          96,
+          720
+        ],
+        "id": "2589bd70-521b-4212-99df-1a67cff33f68",
+        "name": "Notificationupdate",
+        "credentials": {
+          "googleSheetsOAuth2Api": {
+            "id": "m9lPevHtizDZN81k",
+            "name": "Google Sheets account"
+          }
+        }
+      }
+    ],
+    "connections": {
+      "Webhook": {
+        "main": [
+          [
+            {
+              "node": "Code in JavaScript",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Code in JavaScript": {
+        "main": [
+          [
+            {
+              "node": "Get row(s) in sheet",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Get row(s) in sheet": {
+        "main": [
+          [
+            {
+              "node": "If",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "If": {
+        "main": [
+          [
+            {
+              "node": "Switch",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Append row in sheet",
+              "type": "main",
+              "index": 0
+            },
+            {
+              "node": "Send an SMS/MMS/WhatsApp message",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Append row in sheet": {
+        "main": [
+          []
+        ]
+      },
+      "Add New User1": {
+        "main": [
+          []
+        ]
+      },
+      "HTTP Request": {
+        "main": [
+          [
+            {
+              "node": "HTTP Request1",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "HTTP Request1": {
+        "main": [
+          [
+            {
+              "node": "Wait",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Wait": {
+        "main": [
+          [
+            {
+              "node": "HTTP Request2",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "HTTP Request3": {
+        "main": [
+          [
+            {
+              "node": "Basic LLM Chain",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "HTTP Request2": {
+        "main": [
+          [
+            {
+              "node": "If1",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "If1": {
+        "main": [
+          [
+            {
+              "node": "HTTP Request3",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Wait",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Groq Chat Model": {
+        "ai_languageModel": [
+          [
+            {
+              "node": "Basic LLM Chain",
+              "type": "ai_languageModel",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Basic LLM Chain": {
+        "main": [
+          [
+            {
+              "node": "Append row in sheet1",
+              "type": "main",
+              "index": 0
+            },
+            {
+              "node": "State to payment pending",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Checking doc": {
+        "main": [
+          [
+            {
+              "node": "Send an SMS/MMS/WhatsApp message2",
+              "type": "main",
+              "index": 0
+            },
+            {
+              "node": "HTTP Request",
+              "type": "main",
+              "index": 0
+            },
+            {
+              "node": "Add New User1",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Send an SMS/MMS/WhatsApp message1",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Switch": {
+        "main": [
+          [
+            {
+              "node": "Checking doc",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Send an SMS/MMS/WhatsApp message3",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Send an SMS/MMS/WhatsApp message4",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Send an SMS/MMS/WhatsApp message5",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Google Sheets Trigger": {
+        "main": [
+          [
+            {
+              "node": "If2",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "If2": {
+        "main": [
+          [
+            {
+              "node": "Send an SMS/MMS/WhatsApp message6",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          []
+        ]
+      },
+      "Send an SMS/MMS/WhatsApp message6": {
+        "main": [
+          [
+            {
+              "node": "Notificationupdate",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Notificationupdate": {
+        "main": [
+          [
+            {
+              "node": "StatusToVisaAvailable",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      }
+    },
+    "authors": "Swapnil Fegade",
+    "name": "Visa Agent Workflow - Stable Build",
+    "description": "",
+    "autosaved": true,
+    "workflowPublishHistory": [
+      {
+        "createdAt": "2026-05-29T11:05:33.995Z",
+        "id": 1,
+        "workflowId": "rPoJec9UNiP4ahFw",
+        "versionId": "0b3bd272-5290-4a98-8a03-9cce157f7581",
+        "event": "activated",
+        "userId": "93e94c3f-a916-4660-841f-d11e87a5e47c"
+      }
+    ]
+  },
+  "scopes": [
+    "workflow:create",
+    "workflow:delete",
+    "workflow:execute",
+    "workflow:execute-chat",
+    "workflow:list",
+    "workflow:move",
+    "workflow:publish",
+    "workflow:read",
+    "workflow:share",
+    "workflow:unpublish",
+    "workflow:unshare",
+    "workflow:update",
+    "workflow:updateRedactionSetting"
+  ],
+  "checksum": "ffb6f0aebb86902ff494b559b167c7c3b11c7dfad60b9927077575b8a1446431"
+}
